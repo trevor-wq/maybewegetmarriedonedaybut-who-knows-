@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Sa Iyo ❤️</title>
+    <link href="fonts.googleapis.com" rel="stylesheet">
+    <style>
+        body {
+            background: radial-gradient(circle, #2c0000, #000000);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Poppins', sans-serif;
+            color: white;
+            text-align: center;
+        }
+
+        /* Start Button/Overlay */
+        #overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: black;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            cursor: pointer;
+        }
+
+        .btn-start {
+            padding: 15px 30px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 2rem;
+            color: white;
+            background: #ff4d6d;
+            border: none;
+            border-radius: 50px;
+            box-shadow: 0 0 20px #ff4d6d;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* 3D Heart */
+        .heart {
+            position: relative;
+            width: 80px; height: 80px;
+            background-color: #ff0040;
+            transform: rotate(-45deg);
+            margin-bottom: 50px;
+            display: none;
+            animation: beat 0.6s infinite alternate;
+            box-shadow: 0 0 50px #ff0040;
+        }
+        .heart::before, .heart::after {
+            content: "";
+            position: absolute;
+            width: 80px; height: 80px;
+            background-color: #ff0040;
+            border-radius: 50%;
+        }
+        .heart::before { top: -40px; left: 0; }
+        .heart::after { left: 40px; top: 0; }
+
+        @keyframes beat {
+            to { transform: rotate(-45deg) scale(1.2); }
+        }
+
+        /* Lyrics Styling */
+        #lyrics-container {
+            height: 100px;
+            display: none;
+            z-index: 10;
+        }
+
+        .lyrics {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.2rem;
+            color: #ff4d6d;
+            text-shadow: 0 0 10px rgba(255, 77, 109, 0.8);
+            transition: all 0.5s ease;
+        }
+
+        .sub-text {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            margin-top: 10px;
+        }
+
+        /* Falling Hearts */
+        .floating-heart {
+            position: absolute;
+            bottom: -10%;
+            pointer-events: none;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+
+        #youtube-player { position: absolute; visibility: hidden; }
+    </style>
+</head>
+<body>
+
+    <div id="overlay" onclick="startExperience()">
+        <button class="btn-start">Buksan ang Mensahe ❤️</button>
+    </div>
+
+    <div id="youtube-player"></div>
+
+    <div class="heart" id="mainHeart"></div>
+
+    <div id="lyrics-container">
+        <div id="lyrics" class="lyrics"></div>
+        <div class="sub-text">♫ Who Knows - Daniel Caesar ♫</div>
+    </div>
+
+    <script>
+        var player;
+        var isStarted = false;
+
+        // Lyrics timestamps (in seconds)
+        const lyricData = [
+            { time: 0, text: "Para sa iyo... ❤️" },
+            { time: 3, text: "Wait..." },
+            { time: 5, text: "Maybe we get married one day..." },
+            { time: 9, text: "But, who knows? 🤷‍♂️" },
+            { time: 13, text: "Ang mahalaga, andito ka." },
+            { time: 17, text: "Sana wag mo 'tong makalimutan." },
+            { time: 21, text: "Kahit anong mangyari..." },
+            { time: 25, text: "Maybe we get married one day..." },
+            { time: 29, text: "But, who knows? ❤️" }
+        ];
+
+        // Load YouTube API
+        var tag = document.createElement('script');
+        tag.src = "www.youtube.com";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('youtube-player', {
+                height: '0', width: '0',
+                videoId: '5mP6Y3Yf9uM', // Daniel Caesar - Who Knows
+                playerVars: { 'autoplay': 0, 'controls': 0 },
+                events: { 'onReady': onPlayerReady }
+            });
+        }
+
+        function onPlayerReady(event) {
+            // Player is ready
+        }
+
+        function startExperience() {
+            if (isStarted) return;
+            isStarted = true;
+
+            document.getElementById('overlay').style.fadeOut;
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('mainHeart').style.display = 'block';
+            document.getElementById('lyrics-container').style.display = 'block';
+
+            player.playVideo();
+            player.seekTo(138); // Direkta sa "Maybe we get married..." part
+
+            setInterval(updateLyrics, 100);
+            setInterval(createHeart, 300);
+        }
+
+        function updateLyrics() {
+            var currentTime = player.getCurrentTime() - 138; // Adjust based on seekTo
+            var currentLyric = lyricData.filter(l => l.time <= currentTime).pop();
+            
+            if (currentLyric) {
+                document.getElementById('lyrics').innerText = currentLyric.text;
+            }
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('floating-heart');
+            const types = ['❤️', '💖', '💗', '💕'];
+            heart.innerText = types[Math.floor(Math.random() * types.length)];
+            heart.style.left = Math.random() * 100 + "vw";
+            heart.style.fontSize = Math.random() * 20 + 15 + "px";
+            heart.style.animationDuration = Math.random() * 3 + 4 + "s";
+            document.body.appendChild(heart);
+            setTimeout(() => { heart.remove(); }, 6000);
+        }
+    </script>
+</body>
+</html>
